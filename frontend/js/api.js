@@ -76,7 +76,7 @@ const API = (() => {
     addRidership: (d) => request('POST', '/weekly/ridership', d),
     weeks: () => request('GET', '/weekly/weeks'),
 
-    // Analysis
+    // Analysis — הורים
     analyzeText: (d) => request('POST', '/analysis/whatsapp-text', d),
     getAnalysis: (date) => request('GET', `/analysis/week/${date}`),
     analysisHistory: () => request('GET', '/analysis/history'),
@@ -84,6 +84,11 @@ const API = (() => {
     generateReport: (week_date) => request('POST', '/analysis/generate-report', { week_date }),
     generateDailyReport: (report_date, text, line_id) => request('POST', '/analysis/daily-report', { report_date, text, line_id }),
     optimizeRoute: (line_id) => request('POST', '/analysis/optimize-route', { line_id }),
+
+    // Analysis — קבוצת תפעול
+    analyzeOperational: (d) => request('POST', '/operational-analysis/analyze', d),
+    getOperationalAnalysis: (date) => request('GET', `/operational-analysis/week/${date}`),
+    operationalHistory: () => request('GET', '/operational-analysis/history'),
 
     // Import
     importLog: () => request('GET', '/import/log'),

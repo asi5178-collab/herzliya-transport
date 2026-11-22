@@ -400,4 +400,89 @@ ${text}
   return result;
 }
 
-module.exports = { analyzeRawText, analyzeStudentText, generateWeeklyReport, optimizeRoute, optimizeRouteAdvanced };
+// =====================================================================
+// ניתוח טקסט WhatsApp קבוצת תפעול (חברת הסעות + נהגים)
+// =====================================================================
+async function analyzeOperationalText(text, weekDate, weekNumber, contextData = {}) {
+  const anthropic = getClient();
+  const lines = text.split('\n').filter(l => l.trim().length > 2).length;
+
+  if (lines < 2) {
+    return {
+      operational_score: 3.0, operational_level: 'developing',
+      message_count: 0, summary: 'אין הודעות מספיקות לניתוח',
+      positive_themes: [], negative_themes: [], driver_issues: [],
+      route_issues: [], recommendations: [], tasks: [], raw_analysis: '', model_used: ''
+    };
+  }
+
+  const systemPrompt = `אתה מנתח מומחה לתפעול שירותי הסעות — עיריית הרצליה.
+אתה מקבל טקסט מקבוצת WhatsApp של קבוצת התפעול: מנהלי חברת ההסעות, נהגים ורכזי הסעות.
+זוהי הפרספקטיבה של נותני השירות — שונה מהורים ותלמידים.
+תפקידך: לנתח בעיות תפעוליות, דיווחי נהגים ובעיות מסלול, ולהפיק משימות לשיפור השירות.
+
+מודל השירות: נותני שירות (חברת הסעות / נהגים) ↔ מנוע AI (כיול) ↔ מקבלי שירות (הורים / תלמידים).
+הניתוח הזה מייצג את צד שמאל — נותני השירות.
+
+בעלי עניין: ${STAKEHOLDERS.join(' | ')}
+שבוע ${weekNumber || '?'} (${weekDate})
+החזר JSON בלבד.`;
+
+  const userPrompt = `נתח את הטקסט הבא מקבוצת WhatsApp של קבוצת התפעול:
+
+---
+${text}
+---
+
+החזר JSON בדיוק בפורמט הזה (כל השדות בעברית):
+{
+  "operational_score": 3.5,
+  "operational_level": "developing",
+  "message_count": ${lines},
+  "summary": "סיכום 2-3 משפטים על המצב התפעולי מנקודת מבט הנהגים וחברת ההסעות",
+  "positive_themes": ["דבר חיובי מהצד התפעולי 1", "דבר חיובי 2"],
+  "negative_themes": ["בעיה תפעולית 1", "בעיה תפעולית 2"],
+  "driver_issues": ["בעיה שנהג דיווח 1", "בעיה 2"],
+  "route_issues": ["בעיית מסלול / לוח זמנים 1", "בעיה 2"],
+  "service_gaps": ["פער בין מה שמובטח לבין מה שמסופק 1"],
+  "recommendations": ["המלצה מעשית לשיפור 1", "המלצה 2", "המלצה 3"],
+  "tasks": [
+    {
+      "title": "כותרת משימה קצרה",
+      "description": "מה בדיוק לעשות",
+      "priority": "high",
+      "deadline": "${getDeadline(weekDate, 2)}",
+      "stakeholder": "חברת דברת",
+      "category": "שיפור"
+    }
+  ],
+  "calibration_flags": ["דבר שדורש כיול / תיאום בין צד תפעולי לצד לקוחות 1"]
+}
+
+חוקים:
+- operational_level: critical | developing | good | excellent
+- priority: high | medium | low
+- category: שיפור | שימור | ביצוע
+- stakeholder חייב להיות מ: ${STAKEHOLDERS.join(' | ')}
+- צור 2-4 משימות ממוקדות בצד התפעולי (נהגים, מסלול, זמנים, ציוד)
+- הוסף calibration_flags לכל פער שדורש תיאום עם ההורים/תלמידים`;
+
+  const response = await anthropic.messages.create({
+    model: process.env.CLAUDE_MODEL || 'claude-sonnet-4-6',
+    max_tokens: 4096,
+    system: systemPrompt,
+    messages: [{ role: 'user', content: userPrompt }]
+  });
+
+  if (response.stop_reason === 'max_tokens') {
+    console.warn('analyzeOperationalText: תגובת Claude נחתכה');
+  }
+
+  const rawText = response.content[0].text.trim();
+  const result = safeParseClaudeJSON(rawText, lines);
+  result.raw_analysis = rawText;
+  result.model_used = response.model;
+  return result;
+}
+
+module.exports = { analyzeRawText, analyzeStudentText, analyzeOperationalText, generateWeeklyReport, optimizeRoute, optimizeRouteAdvanced };

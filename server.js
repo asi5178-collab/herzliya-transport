@@ -42,6 +42,28 @@ try {
       source TEXT DEFAULT 'manual',
       created_at DATETIME DEFAULT CURRENT_TIMESTAMP
     )`,
+    `CREATE TABLE IF NOT EXISTS operational_analysis (
+      id INTEGER PRIMARY KEY AUTOINCREMENT,
+      week_date DATE NOT NULL,
+      week_number INTEGER,
+      source_group TEXT DEFAULT 'קבוצת תפעול',
+      operational_score REAL,
+      operational_level TEXT,
+      positive_themes TEXT,
+      negative_themes TEXT,
+      driver_issues TEXT,
+      route_issues TEXT,
+      service_gaps TEXT,
+      calibration_flags TEXT,
+      recommendations TEXT,
+      tasks TEXT,
+      summary_hebrew TEXT,
+      raw_analysis TEXT,
+      message_count INTEGER DEFAULT 0,
+      model_used TEXT DEFAULT 'claude-sonnet-4-6',
+      created_at DATETIME DEFAULT CURRENT_TIMESTAMP,
+      UNIQUE(week_date)
+    )`,
     `CREATE TABLE IF NOT EXISTS student_analysis (
       id INTEGER PRIMARY KEY AUTOINCREMENT,
       week_date DATE NOT NULL,
@@ -137,6 +159,7 @@ app.use('/api/tasks', require('./src/routes/tasks'));
 app.use('/api/users', require('./src/routes/users'));
 app.use('/api/reports', require('./src/routes/reports'));
 app.use('/api/student-analysis', require('./src/routes/student-analysis'));
+app.use('/api/operational-analysis', require('./src/routes/operational-analysis'));
 app.use('/api/backup', require('./src/routes/backup'));
 app.use('/api/research-events', require('./src/routes/research-events'));
 app.use('/api/v1', require('./src/routes/api-v1'));

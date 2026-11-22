@@ -1,0 +1,481 @@
+<!DOCTYPE html>
+<html lang="he" dir="rtl">
+<head>
+<meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+<title>ניתוח תפעול - הסעות הרצליה</title>
+<link rel="stylesheet" href="css/main.css">
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/bootstrap-icons@1.11.3/font/bootstrap-icons.min.css">
+<script src="https://cdn.jsdelivr.net/npm/mammoth@1.6.0/mammoth.browser.min.js"></script>
+<style>
+.input-tab-btn { flex:1; padding:8px 4px; border:none; background:#f8fafc; cursor:pointer; font-size:12px; font-family:inherit; color:#64748b; transition:all .15s; border-inline-end:1px solid #e2e8f0; }
+.input-tab-btn:last-child { border-inline-end:none; }
+.input-tab-btn:hover:not(.input-tab-active) { background:#f1f5f9; color:#374151; }
+.input-tab-active { background:white !important; color:#d97706 !important; font-weight:600; border-bottom:2px solid #d97706 !important; }
+.score-ring {
+  width:80px; height:80px; border-radius:50%;
+  display:flex; align-items:center; justify-content:center;
+  font-size:22px; font-weight:800; color:white; flex-shrink:0;
+}
+.tag { display:inline-block; padding:3px 10px; border-radius:14px; font-size:12px; margin:2px; }
+.tag-green  { background:#dcfce7; color:#16a34a; }
+.tag-red    { background:#fee2e2; color:#dc2626; }
+.tag-orange { background:#ffedd5; color:#c2410c; }
+.tag-blue   { background:#dbeafe; color:#1d4ed8; }
+.tag-amber  { background:#fef3c7; color:#92400e; }
+.history-item { padding:12px 16px; border-bottom:1px solid #f1f5f9; cursor:pointer; transition:background .15s; }
+.history-item:hover { background:#f8fafc; }
+.history-item.active { background:#fffbeb; border-right:3px solid #d97706; }
+.section-title { font-weight:700; font-size:13px; margin:16px 0 8px; display:flex; align-items:center; gap:6px; }
+.task-row { display:grid; grid-template-columns:auto 1fr auto auto; gap:10px; align-items:center; padding:8px 12px; border-bottom:1px solid #f1f5f9; font-size:13px; }
+.pri-badge { padding:2px 8px; border-radius:12px; font-size:11px; font-weight:600; white-space:nowrap; }
+
+/* Service model banner */
+.service-model-banner {
+  background:linear-gradient(135deg,#1e3a8a 0%,#7c3aed 50%,#d97706 100%);
+  color:white; border-radius:10px; padding:12px 18px; margin-bottom:16px;
+  display:flex; align-items:center; gap:14px; font-size:12px;
+}
+.service-model-side {
+  flex:1; text-align:center; background:rgba(255,255,255,.12);
+  border-radius:8px; padding:8px 10px;
+}
+.service-model-mid {
+  text-align:center; min-width:60px;
+}
+</style>
+</head>
+<body>
+<div id="app">
+  <nav id="sidebar">
+    <div class="logo"><div style="font-size:28px;">🚌</div><div style="font-weight:700;font-size:14px;margin-top:6px;">הסעות הרצליה</div><h6>מערכת ניהול תחבורה</h6></div>
+    <div style="padding:12px 0;">
+      <a href="index.html" class="nav-link"><i class="bi bi-speedometer2"></i> דשבורד</a>
+      <a href="analysis.html" class="nav-link"><i class="bi bi-robot"></i> ניתוח WhatsApp הורים</a>
+      <a href="student-analysis.html" class="nav-link"><i class="bi bi-mortarboard"></i> ניתוח WhatsApp תלמידים</a>
+      <a href="operational-analysis.html" class="nav-link active"><i class="bi bi-tools"></i> ניתוח קבוצת תפעול</a>
+      <a href="weekly.html" class="nav-link"><i class="bi bi-calendar-week"></i> נסיעות שבועיות</a>
+      <a href="tasks.html" class="nav-link"><i class="bi bi-check2-square"></i> משימות</a>
+      <div style="height:1px;background:rgba(255,255,255,0.1);margin:8px 16px;"></div>
+      <a href="students.html" class="nav-link"><i class="bi bi-people"></i> תלמידים</a>
+      <a href="lines.html" class="nav-link"><i class="bi bi-signpost-2"></i> קווים</a>
+      <div style="height:1px;background:rgba(255,255,255,0.1);margin:8px 16px;"></div>
+      <a href="optimization.html" class="nav-link"><i class="bi bi-map-fill"></i> מפה</a>
+      <a href="reports.html" class="nav-link"><i class="bi bi-file-earmark-text"></i> דוחות</a>
+      <a href="backup.html" class="nav-link"><i class="bi bi-shield-check"></i> גיבוי ושחזור</a>
+      <div style="height:1px;background:rgba(255,255,255,0.1);margin:8px 16px;"></div>
+      <a href="research.html" class="nav-link"><i class="bi bi-journal-richtext" style="color:#a78bfa;"></i> מחקר אקדמי</a>
+      <a href="users.html" class="nav-link"><i class="bi bi-people-fill"></i> ניהול משתמשים</a>
+    </div>
+    <div style="position:absolute;bottom:0;right:0;left:0;padding:16px;border-top:1px solid rgba(255,255,255,0.1);">
+      <a href="#" onclick="Auth.logout()" style="color:rgba(255,255,255,0.7);font-size:12px;text-decoration:none;"><i class="bi bi-box-arrow-left"></i> יציאה</a>
+    </div>
+  </nav>
+
+  <div id="main-content">
+    <div id="topbar">
+      <div style="font-size:15px;font-weight:600;"><i class="bi bi-tools" style="color:#d97706;"></i> ניתוח WhatsApp קבוצת תפעול | Claude AI</div>
+      <span id="userBadge" style="font-size:13px;color:#64748b;"></span>
+    </div>
+
+    <div id="page-content">
+
+      <!-- Service model banner -->
+      <div class="service-model-banner">
+        <div class="service-model-side">
+          <div style="font-weight:700;font-size:13px;margin-bottom:4px;">נותני שירות ◀</div>
+          <div>🚌 חברת הסעות</div>
+          <div>🧑‍✈️ נהגים</div>
+          <div style="font-size:10px;opacity:.8;margin-top:4px;">קבוצת תפעול WhatsApp</div>
+        </div>
+        <div class="service-model-mid">
+          <div style="font-size:10px;opacity:.7;margin-bottom:4px;">מנוע AI</div>
+          <div style="font-size:22px;">⟷</div>
+          <div style="font-size:10px;opacity:.7;font-weight:700;margin-top:4px;">מכייל</div>
+        </div>
+        <div class="service-model-side">
+          <div style="font-weight:700;font-size:13px;margin-bottom:4px;">▶ מקבלי שירות</div>
+          <div>🎒 תלמידים</div>
+          <div>👪 הורים</div>
+          <div style="font-size:10px;opacity:.8;margin-top:4px;">NPS + WhatsApp הורים</div>
+        </div>
+      </div>
+
+      <div style="display:grid;grid-template-columns:1fr 1fr;gap:20px;">
+
+        <!-- עמודה שמאל: קלט + היסטוריה -->
+        <div>
+          <div class="card">
+            <div class="card-title"><i class="bi bi-tools" style="color:#d97706;"></i> קלט לניתוח קבוצת תפעול</div>
+
+            <div style="display:grid;grid-template-columns:1fr 1fr;gap:10px;margin-bottom:12px;">
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">תאריך שבוע</label>
+                <input type="date" id="weekDate" class="form-control">
+              </div>
+              <div class="form-group" style="margin-bottom:0;">
+                <label class="form-label">מספר שבוע</label>
+                <input type="number" id="weekNumber" class="form-control" placeholder="כגון: 45">
+              </div>
+            </div>
+
+            <div class="form-group" style="margin-bottom:12px;">
+              <label class="form-label">שם הקבוצה (אופציונלי)</label>
+              <input type="text" id="sourceGroup" class="form-control" placeholder='כגון: "קבוצת נהגים מחוז צפון"'>
+            </div>
+
+            <!-- טאבים שיטת קלט -->
+            <div style="display:flex;border:1px solid #e2e8f0;border-radius:8px;overflow:hidden;margin-bottom:14px;">
+              <button id="tabPaste" onclick="switchInputTab('paste')" class="input-tab-btn input-tab-active">
+                <i class="bi bi-clipboard-text"></i> הדבקה ידנית
+              </button>
+              <button id="tabWord" onclick="switchInputTab('word')" class="input-tab-btn">
+                <i class="bi bi-file-word"></i> קובץ Word
+              </button>
+              <button id="tabApi" onclick="switchInputTab('api')" class="input-tab-btn">
+                <i class="bi bi-whatsapp"></i> WhatsApp API
+              </button>
+            </div>
+
+            <div id="wordInputSection" style="display:none;margin-bottom:12px;">
+              <div id="wordDropZone"
+                style="border:2px dashed #fcd34d;border-radius:10px;padding:28px;text-align:center;cursor:pointer;background:#fffbeb;transition:all .15s;"
+                onclick="document.getElementById('wordFile').click()"
+                ondragover="event.preventDefault();this.style.borderColor='#d97706';this.style.background='#fef3c7';"
+                ondragleave="this.style.borderColor='#fcd34d';this.style.background='#fffbeb';"
+                ondrop="handleWordDrop(event)">
+                <i class="bi bi-file-word" style="font-size:32px;color:#d97706;"></i>
+                <div style="font-weight:600;color:#d97706;margin-top:6px;">גרור קובץ Word לכאן</div>
+                <div style="font-size:12px;color:#94a3b8;margin-top:4px;">או לחץ לבחירת קובץ .docx</div>
+                <input type="file" id="wordFile" accept=".docx" style="display:none;" onchange="handleWordFile(this.files[0])">
+              </div>
+              <div id="wordStatus" style="font-size:12px;margin-top:8px;min-height:18px;text-align:center;"></div>
+            </div>
+
+            <div id="apiInputSection" style="display:none;margin-bottom:12px;">
+              <div style="background:#fffbeb;border:1px solid #fcd34d;border-radius:10px;padding:20px;line-height:1.7;">
+                <div style="font-size:22px;margin-bottom:6px;">🔧</div>
+                <div style="font-weight:700;color:#92400e;font-size:14px;margin-bottom:8px;">חיבור WhatsApp API — בפיתוח</div>
+                <div style="font-size:12px;color:#374151;">
+                  <b>כחלופה:</b> ייצוא שיחה מ-WhatsApp (שתף ← ייצא צ'אט) והדבקה בטאב "הדבקה ידנית"
+                </div>
+              </div>
+            </div>
+
+            <div id="textareaSection">
+              <div class="form-group" style="margin-bottom:12px;">
+                <label class="form-label">טקסט WhatsApp</label>
+                <textarea id="whatsappText" class="form-control" rows="9"
+                  placeholder="הדבק כאן את הטקסט מקבוצת WhatsApp של קבוצת התפעול (נהגים, מנהלי הסעות, רכזים)...&#10;&#10;המערכת תזהה: בעיות מסלול, דיווחי נהגים, בעיות ציוד, תקלות תפעוליות"></textarea>
+                <div id="charCount" style="font-size:11px;color:#94a3b8;margin-top:4px;">0 תווים</div>
+              </div>
+            </div>
+
+            <div id="inputAlert" style="display:none;margin-bottom:10px;" class="alert"></div>
+
+            <button id="analyzeBtn" onclick="analyze()" class="btn btn-primary" style="background:#d97706;border-color:#d97706;width:100%;">
+              <i class="bi bi-robot"></i> נתח עם Claude AI
+            </button>
+          </div>
+
+          <!-- היסטוריה -->
+          <div class="card" style="padding:0;overflow:hidden;margin-top:0;">
+            <div style="padding:14px 16px;font-weight:600;font-size:13px;border-bottom:1px solid #f1f5f9;display:flex;justify-content:space-between;align-items:center;">
+              <span><i class="bi bi-clock-history"></i> היסטוריה</span>
+              <span id="historyCount" style="font-size:11px;color:#94a3b8;"></span>
+            </div>
+            <div id="historyList" style="max-height:320px;overflow-y:auto;">
+              <div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">טוען...</div>
+            </div>
+          </div>
+        </div>
+
+        <!-- עמודה ימין: תוצאות -->
+        <div>
+          <div id="resultPlaceholder" class="card" style="text-align:center;padding:60px 20px;color:#94a3b8;">
+            <div style="font-size:48px;margin-bottom:12px;">🔧</div>
+            <div style="font-size:14px;">הדבק טקסט מקבוצת התפעול ולחץ ניתוח, או בחר שבוע מההיסטוריה</div>
+          </div>
+
+          <div id="resultArea" style="display:none;">
+
+            <!-- כרטיס ציון -->
+            <div class="card" id="scoreCard">
+              <div style="display:flex;gap:20px;align-items:center;">
+                <div id="scoreRing" class="score-ring">-</div>
+                <div style="flex:1;">
+                  <div style="font-size:18px;font-weight:700;" id="resultTitle">ניתוח קבוצת תפעול</div>
+                  <div style="font-size:13px;color:#64748b;" id="resultMeta"></div>
+                  <div style="margin-top:8px;" id="resultLevel"></div>
+                </div>
+                <button onclick="deleteAnalysis()" id="delBtn" class="btn" style="background:#fee2e2;color:#dc2626;border:none;font-size:12px;display:none;">
+                  <i class="bi bi-trash"></i>
+                </button>
+              </div>
+              <div id="resultSummary" style="margin-top:14px;font-size:13px;line-height:1.8;color:#374151;background:#fffbeb;border-right:3px solid #d97706;padding:10px 14px;border-radius:0 6px 6px 0;"></div>
+            </div>
+
+            <!-- בעיות תפעוליות -->
+            <div class="card" id="issuesCard">
+              <div class="card-title"><i class="bi bi-tools" style="color:#d97706;"></i> בעיות ופערים תפעוליים</div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;">
+                <div>
+                  <div class="section-title"><i class="bi bi-person-workspace" style="color:#d97706;"></i> דיווחי נהגים</div>
+                  <div id="driverIssuesList"></div>
+                </div>
+                <div>
+                  <div class="section-title"><i class="bi bi-geo-alt" style="color:#1d4ed8;"></i> בעיות מסלול / לוח זמנים</div>
+                  <div id="routeIssuesList"></div>
+                </div>
+              </div>
+
+              <div style="margin-top:14px;">
+                <div class="section-title"><i class="bi bi-arrow-left-right" style="color:#7c3aed;"></i> פערים שדורשים כיול — בין תפעול ולקוחות</div>
+                <div id="calibrationFlagsList"></div>
+              </div>
+
+              <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-top:14px;">
+                <div>
+                  <div class="section-title"><i class="bi bi-hand-thumbs-up" style="color:#16a34a;"></i> מה עובד טוב</div>
+                  <div id="positiveList"></div>
+                </div>
+                <div>
+                  <div class="section-title"><i class="bi bi-exclamation-triangle" style="color:#dc2626;"></i> בעיות שמועלות</div>
+                  <div id="negativeList"></div>
+                </div>
+              </div>
+            </div>
+
+            <!-- המלצות -->
+            <div class="card" id="recsCard">
+              <div class="card-title"><i class="bi bi-lightbulb" style="color:#d97706;"></i> המלצות לשיפור תפעולי</div>
+              <div id="recsList"></div>
+            </div>
+
+            <!-- משימות שנוצרו -->
+            <div class="card" id="tasksCard">
+              <div class="card-title"><i class="bi bi-check2-square" style="color:#7c3aed;"></i> משימות שנוצרו</div>
+              <div id="tasksList"></div>
+              <div style="margin-top:10px;font-size:11px;color:#94a3b8;display:flex;align-items:center;gap:4px;">
+                <i class="bi bi-info-circle"></i> משימות נוספו אוטומטית לרשימת המשימות הכללית
+              </div>
+            </div>
+
+          </div>
+        </div>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="js/api.js"></script>
+<script>
+if (!Auth.requireAuth()) {}
+const isAdmin = Auth.hasRole('admin');
+let currentWeekDate = null;
+
+document.getElementById('userBadge').textContent = Auth.getUser()?.username || '';
+
+document.getElementById('whatsappText').addEventListener('input', function() {
+  document.getElementById('charCount').textContent = this.value.length.toLocaleString('he-IL') + ' תווים | ' +
+    this.value.split('\n').filter(l => l.trim()).length + ' שורות';
+});
+
+(function() {
+  const d = new Date();
+  d.setDate(d.getDate() - d.getDay());
+  document.getElementById('weekDate').value = d.toISOString().split('T')[0];
+})();
+
+function switchInputTab(tab) {
+  document.getElementById('wordInputSection').style.display  = tab === 'word' ? '' : 'none';
+  document.getElementById('apiInputSection').style.display   = tab === 'api'  ? '' : 'none';
+  document.getElementById('textareaSection').style.display   = tab === 'api'  ? 'none' : '';
+  ['tabPaste','tabWord','tabApi'].forEach(id => document.getElementById(id).classList.remove('input-tab-active'));
+  document.getElementById('tab' + tab.charAt(0).toUpperCase() + tab.slice(1)).classList.add('input-tab-active');
+}
+
+function handleWordFile(file) {
+  if (!file) return;
+  document.getElementById('wordStatus').textContent = 'קורא קובץ...';
+  const reader = new FileReader();
+  reader.onload = async (e) => {
+    try {
+      const result = await mammoth.extractRawText({ arrayBuffer: e.target.result });
+      document.getElementById('whatsappText').value = result.value;
+      document.getElementById('wordStatus').innerHTML = `<span style="color:#16a34a;">✓ ${result.value.length} תווים נטענו</span>`;
+      document.getElementById('charCount').textContent = result.value.length.toLocaleString('he-IL') + ' תווים';
+      switchInputTab('paste');
+    } catch (err) { document.getElementById('wordStatus').innerHTML = `<span style="color:#dc2626;">שגיאה: ${err.message}</span>`; }
+  };
+  reader.readAsArrayBuffer(file);
+}
+function handleWordDrop(e) {
+  e.preventDefault();
+  document.getElementById('wordDropZone').style.borderColor = '#fcd34d';
+  document.getElementById('wordDropZone').style.background = '#fffbeb';
+  const file = e.dataTransfer.files[0];
+  if (file) handleWordFile(file);
+}
+
+async function loadHistory() {
+  try {
+    const rows = await API.operationalHistory();
+    document.getElementById('historyCount').textContent = rows.length + ' ניתוחים';
+    const el = document.getElementById('historyList');
+    if (!rows.length) {
+      el.innerHTML = '<div style="padding:20px;text-align:center;color:#94a3b8;font-size:13px;">אין ניתוחים עדיין</div>';
+      return;
+    }
+    el.innerHTML = rows.map(r => {
+      const lvl = levelInfo(r.operational_level);
+      return `<div class="history-item ${currentWeekDate === r.week_date ? 'active' : ''}"
+               onclick="loadWeek('${r.week_date}')" data-date="${r.week_date}">
+        <div style="display:flex;justify-content:space-between;align-items:center;">
+          <div>
+            <div style="font-weight:600;font-size:13px;">שבוע ${r.week_number || ''} — ${formatDate(r.week_date)}</div>
+            <div style="font-size:11px;color:#64748b;margin-top:2px;">${r.message_count} שורות</div>
+          </div>
+          <div style="text-align:center;">
+            <div style="font-size:16px;font-weight:800;color:${lvl.color};">${r.operational_score ? Number(r.operational_score).toFixed(1) : '-'}</div>
+            <div style="font-size:10px;color:${lvl.color};">${lvl.label}</div>
+          </div>
+        </div>
+      </div>`;
+    }).join('');
+  } catch(e) {
+    document.getElementById('historyList').innerHTML = '<div style="padding:16px;color:#dc2626;font-size:12px;">שגיאה בטעינה</div>';
+  }
+}
+
+async function analyze() {
+  if (!isAdmin) { showAlert('רק מנהל יכול לבצע ניתוח', 'warning'); return; }
+  const weekDate    = document.getElementById('weekDate').value;
+  const weekNumber  = document.getElementById('weekNumber').value;
+  const text        = document.getElementById('whatsappText').value.trim();
+  const sourceGroup = document.getElementById('sourceGroup').value.trim();
+
+  if (!weekDate) { showAlert('יש לבחור תאריך שבוע', 'warning'); return; }
+  if (text.length < 10) { showAlert('יש להדביק טקסט (לפחות 10 תווים)', 'warning'); return; }
+
+  const btn = document.getElementById('analyzeBtn');
+  btn.disabled = true;
+  btn.innerHTML = '<div class="spinner"></div> מנתח עם Claude...';
+  showAlert('', '');
+
+  try {
+    const res = await API.analyzeOperational({ week_date: weekDate, week_number: weekNumber || null, text, source_group: sourceGroup });
+    currentWeekDate = weekDate;
+    renderResult(res.result, weekDate, weekNumber, sourceGroup);
+    await loadHistory();
+    showAlert('הניתוח הושלם בהצלחה', 'success');
+  } catch(err) {
+    showAlert(err.message, 'danger');
+  } finally {
+    btn.disabled = false;
+    btn.innerHTML = '<i class="bi bi-robot"></i> נתח עם Claude AI';
+  }
+}
+
+async function loadWeek(date) {
+  try {
+    currentWeekDate = date;
+    document.querySelectorAll('.history-item').forEach(el => el.classList.toggle('active', el.dataset.date === date));
+    const data = await API.getOperationalAnalysis(date);
+    renderResult(data, data.week_date, data.week_number, data.source_group);
+  } catch(e) { showAlert('שגיאה בטעינת הנתונים', 'danger'); }
+}
+
+async function deleteAnalysis() {
+  if (!currentWeekDate || !confirm('למחוק ניתוח זה?')) return;
+  try {
+    await API.del(`/operational-analysis/week/${currentWeekDate}`);
+    currentWeekDate = null;
+    document.getElementById('resultPlaceholder').style.display = 'block';
+    document.getElementById('resultArea').style.display = 'none';
+    await loadHistory();
+  } catch(e) { showAlert('שגיאה במחיקה', 'danger'); }
+}
+
+function renderResult(r, weekDate, weekNumber, sourceGroup) {
+  document.getElementById('resultPlaceholder').style.display = 'none';
+  document.getElementById('resultArea').style.display = 'block';
+  if (isAdmin) document.getElementById('delBtn').style.display = '';
+
+  const score = r.operational_score || r.nps_score || 0;
+  const lvl   = levelInfo(r.operational_level || r.satisfaction_level);
+  const ring  = document.getElementById('scoreRing');
+  ring.textContent = Number(score).toFixed(1);
+  ring.style.background = lvl.bg;
+
+  document.getElementById('resultTitle').textContent = `ניתוח קבוצת תפעול — שבוע ${weekNumber || ''}`;
+  document.getElementById('resultMeta').textContent  = `${formatDate(weekDate)} | ${sourceGroup || 'קבוצת תפעול'} | ${r.message_count || 0} שורות`;
+  document.getElementById('resultLevel').innerHTML = `<span style="background:${lvl.bg};color:white;padding:3px 10px;border-radius:12px;font-size:12px;font-weight:600;">${lvl.label}</span>`;
+  document.getElementById('resultSummary').textContent = r.summary || r.summary_hebrew || '';
+
+  // Driver issues
+  const driverIssues = safeArr(r.driver_issues);
+  document.getElementById('driverIssuesList').innerHTML = driverIssues.length
+    ? driverIssues.map(t => `<div class="tag tag-orange">🧑‍✈️ ${t}</div>`).join('')
+    : '<div style="color:#94a3b8;font-size:12px;">לא זוהו בעיות</div>';
+
+  // Route issues
+  const routeIssues = safeArr(r.route_issues);
+  document.getElementById('routeIssuesList').innerHTML = routeIssues.length
+    ? routeIssues.map(t => `<div class="tag tag-blue">🗺 ${t}</div>`).join('')
+    : '<div style="color:#94a3b8;font-size:12px;">לא זוהו בעיות</div>';
+
+  // Calibration flags
+  const calFlags = safeArr(r.calibration_flags);
+  document.getElementById('calibrationFlagsList').innerHTML = calFlags.length
+    ? calFlags.map(t => `<div style="background:#f5f3ff;border-right:3px solid #7c3aed;padding:6px 10px;border-radius:0 6px 6px 0;font-size:12.5px;margin-bottom:4px;">⚡ ${t}</div>`).join('')
+    : '<div style="color:#94a3b8;font-size:12px;">אין פערי כיול</div>';
+
+  // Positive / Negative
+  document.getElementById('positiveList').innerHTML = safeArr(r.positive_themes).map(t => `<div class="tag tag-green">✓ ${t}</div>`).join('') || '<span style="color:#94a3b8;font-size:12px;">—</span>';
+  document.getElementById('negativeList').innerHTML = safeArr(r.negative_themes).map(t => `<div class="tag tag-red">✗ ${t}</div>`).join('') || '<span style="color:#94a3b8;font-size:12px;">—</span>';
+
+  // Recs
+  document.getElementById('recsList').innerHTML = safeArr(r.recommendations)
+    .map((rec,i) => `<div style="display:flex;gap:10px;padding:8px 0;border-bottom:1px solid #f1f5f9;font-size:13px;"><span style="color:#d97706;font-weight:700;min-width:20px;">${i+1}.</span><span>${rec}</span></div>`)
+    .join('') || '<div style="color:#94a3b8;font-size:12px;">אין המלצות</div>';
+
+  // Tasks
+  const tasks = safeArr(r.tasks);
+  document.getElementById('tasksList').innerHTML = tasks.length ? tasks.map(t => {
+    const pCol = t.priority==='high' ? '#fee2e2' : t.priority==='medium' ? '#fef3c7' : '#f0fdf4';
+    const pTxt = t.priority==='high' ? '#dc2626' : t.priority==='medium' ? '#d97706' : '#16a34a';
+    const pLbl = t.priority==='high' ? 'דחוף' : t.priority==='medium' ? 'בינוני' : 'נמוך';
+    return `<div class="task-row">
+      <span class="pri-badge" style="background:${pCol};color:${pTxt};">${pLbl}</span>
+      <div><div style="font-weight:600;">${t.title}</div><div style="font-size:11px;color:#64748b;">${t.stakeholder || ''} ${t.category ? '· ' + t.category : ''}</div></div>
+      <span style="font-size:11px;color:#94a3b8;">${t.deadline || ''}</span>
+    </div>`;
+  }).join('') : '<div style="padding:12px;text-align:center;color:#94a3b8;font-size:12px;">לא נוצרו משימות</div>';
+}
+
+/* ─── Utils ─── */
+function safeArr(val) { if (!val) return []; if (Array.isArray(val)) return val; try { return JSON.parse(val); } catch { return []; } }
+function formatDate(d) { if (!d) return ''; try { return new Date(d).toLocaleDateString('he-IL'); } catch { return d; } }
+function levelInfo(level) {
+  const m = {
+    critical:   { label:'קריטי',    color:'#dc2626', bg:'#dc2626' },
+    developing: { label:'בפיתוח',  color:'#d97706', bg:'#d97706' },
+    good:       { label:'טוב',      color:'#2563eb', bg:'#2563eb' },
+    excellent:  { label:'מצויין',  color:'#16a34a', bg:'#16a34a' }
+  };
+  return m[level] || { label: level || '', color:'#64748b', bg:'#64748b' };
+}
+function showAlert(msg, type) {
+  const el = document.getElementById('inputAlert');
+  if (!msg) { el.style.display = 'none'; return; }
+  el.className = `alert alert-${type}`;
+  el.textContent = msg;
+  el.style.display = 'block';
+}
+
+// Init
+loadHistory();
+</script>
+</body>
+</html>
