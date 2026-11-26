@@ -9,7 +9,8 @@ router.use(auth);
 const TABLES = [
   'users', 'schools', 'zones', 'lines', 'parent_groups', 'students',
   'weekly_ridership', 'weekly_analysis', 'whatsapp_messages',
-  'tasks', 'reports', 'student_analysis', 'import_log'
+  'tasks', 'reports', 'student_analysis', 'operational_analysis',
+  'research_events', 'import_log'
 ];
 
 // ייצוא מלא — כל הטבלאות לקובץ JSON

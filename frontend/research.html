@@ -330,6 +330,7 @@ async function loadData() {
     _data = await r.json();
     renderTimeline();
     updateStats();
+    renderArticle();
   } catch (e) {
     console.error(e);
     document.getElementById('eventsList').innerHTML = '<div style="color:#ef4444;padding:20px;">שגיאה בטעינת נתונים</div>';
@@ -674,6 +675,19 @@ function generateFindingsText() {
 }
 
 function renderArticle() {
+  if (!_data) return;
+  try {
+    _renderArticleInner();
+  } catch(err) {
+    console.error('renderArticle error:', err);
+    document.getElementById('articleContent').innerHTML =
+      `<div style="padding:20px;color:#dc2626;background:#fef2f2;border-radius:8px;border:1px solid #fca5a5;">
+         <strong>שגיאה בטעינת המאמר</strong><br><code style="font-size:11px;">${err.message}</code>
+       </div>`;
+  }
+}
+
+function _renderArticleInner() {
   const { events, npsData, rupTotal, lines, comparison } = _data;
   const aiLines = lines.filter(l => l.ai_enabled);
   const ctrlLines = lines.filter(l => !l.ai_enabled && ['L4','L5','L6'].includes(l.code));
