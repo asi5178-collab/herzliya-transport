@@ -122,7 +122,7 @@ router.get('/open-tasks', (req, res) => {
 router.get('/weekly-summary', (req, res) => {
   try {
     const db = getDb();
-    // מסנן רק 4 קווי AI (1A-1D) — קווי ביקורת לא נכללים בסיכום הנוסעים/פוטנציאל
+    // מסנן רק 5 קווי AI (1A-1E) — קווי ביקורת (L4,L5,L6) לא נכללים בסיכום הנוסעים/פוטנציאל
     res.json(db.prepare(`
       SELECT wr.week_number, wr.week_date,
              SUM(wr.actual_riders)       as total_riders,

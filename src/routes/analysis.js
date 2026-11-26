@@ -201,6 +201,16 @@ router.post('/generate-report', requireRole('admin'), (req, res) => {
     ).get(week_date, week_date);
   }
 
+  // fuzzy match for operational analysis
+  let oa = db.prepare('SELECT * FROM operational_analysis WHERE week_date = ?').get(week_date);
+  if (!oa) {
+    try {
+      oa = db.prepare(
+        `SELECT * FROM operational_analysis WHERE ABS(JULIANDAY(week_date) - JULIANDAY(?)) <= 6 ORDER BY ABS(JULIANDAY(week_date) - JULIANDAY(?)) LIMIT 1`
+      ).get(week_date, week_date);
+    } catch (_) { oa = null; }
+  }
+
   // completed tasks with notes
   const completedTasks = db.prepare(
     `SELECT * FROM tasks WHERE status='done' ORDER BY stakeholder, created_at DESC LIMIT 60`
@@ -226,6 +236,18 @@ router.post('/generate-report', requireRole('admin'), (req, res) => {
       posThemes: JSON.parse(sa.positive_themes || '[]'),
       negThemes: JSON.parse(sa.negative_themes || '[]'),
       recommendations: JSON.parse(sa.recommendations || '[]')
+    } : null,
+    operational: oa ? {
+      score: oa.operational_score,
+      level: oa.operational_level,
+      summary: oa.summary_hebrew,
+      source_group: oa.source_group || 'קבוצת תפעול',
+      driverIssues: JSON.parse(oa.driver_issues || '[]'),
+      routeIssues: JSON.parse(oa.route_issues || '[]'),
+      calibrationFlags: JSON.parse(oa.calibration_flags || '[]'),
+      posThemes: JSON.parse(oa.positive_themes || '[]'),
+      negThemes: JSON.parse(oa.negative_themes || '[]'),
+      recommendations: JSON.parse(oa.recommendations || '[]')
     } : null
   });
 
@@ -322,7 +344,7 @@ function buildHTMLReport(d) {
     <div style="margin-top:14px;font-size:13px;background:rgba(255,255,255,0.18);display:inline-block;padding:5px 22px;border-radius:20px;">שבוע ${d.week_number || ''} &nbsp;|&nbsp; ${dateStr}</div>
   </div>
 
-  <div style="display:grid;grid-template-columns:repeat(${d.student ? 4 : 3},1fr);gap:16px;margin-bottom:${d.rupLines?.length ? 12 : 24}px;">
+  <div style="display:grid;grid-template-columns:repeat(${d.student && d.operational ? 5 : (d.student || d.operational) ? 4 : 3},1fr);gap:14px;margin-bottom:${d.rupLines?.length ? 12 : 24}px;">
     <div style="background:white;border:1px solid #e2e8f0;border-radius:10px;padding:18px;text-align:center;border-top:3px solid #2563eb;">
       <div style="font-size:30px;font-weight:800;color:#2563eb;">${d.nps_score != null ? Number(d.nps_score).toFixed(1) : 'N/A'}</div>
       <div style="font-size:12px;color:#64748b;margin-top:4px;">NPS הורים (מתוך 5)</div>
@@ -341,6 +363,14 @@ function buildHTMLReport(d) {
       return `<div style="background:white;border:1px solid #e2e8f0;border-radius:10px;padding:18px;text-align:center;border-top:3px solid #7c3aed;">
         <div style="font-size:30px;font-weight:800;color:#7c3aed;">${d.student.score ? Number(d.student.score).toFixed(1) : sLabel}</div>
         <div style="font-size:12px;color:#64748b;margin-top:4px;">שביעות תלמידים (מתוך 5)</div>
+      </div>`;
+    })() : ''}
+    ${d.operational ? (() => {
+      const opMap = { excellent: ['מצוין','#16a34a'], good: ['טוב','#2563eb'], developing: ['בפיתוח','#d97706'], critical: ['קריטי','#dc2626'] };
+      const [oLabel, oColor] = opMap[d.operational.level] || [d.operational.level || 'N/A', '#d97706'];
+      return `<div style="background:white;border:1px solid #e2e8f0;border-radius:10px;padding:18px;text-align:center;border-top:3px solid #d97706;">
+        <div style="font-size:30px;font-weight:800;color:#d97706;">${d.operational.score ? Number(d.operational.score).toFixed(1) : oLabel}</div>
+        <div style="font-size:12px;color:#64748b;margin-top:4px;">ניתוח תפעולי (מתוך 5)</div>
       </div>`;
     })() : ''}
   </div>
@@ -417,6 +447,31 @@ function buildHTMLReport(d) {
     ${d.student.recommendations?.length ? `<div>
       <div style="font-weight:700;color:#0891b2;font-size:12px;margin-bottom:6px;">המלצות מתוך קבוצת התלמידים</div>
       <ul style="margin:0;padding-right:16px;font-size:12px;">${d.student.recommendations.map(r => `<li style="padding:3px 0;color:#374151;">${r}</li>`).join('')}</ul>
+    </div>` : ''}
+  </div>` : ''}
+
+  ${d.operational ? `<div style="background:white;border:1px solid #e2e8f0;border-radius:10px;padding:18px;margin-bottom:24px;border-right:4px solid #d97706;">
+    <div style="font-weight:700;color:#d97706;margin-bottom:12px;font-size:14px;border-bottom:1px solid #f1f5f9;padding-bottom:8px;">
+      🔧 ניתוח קבוצת תפעול — ${d.operational.source_group}
+    </div>
+    ${d.operational.summary ? `<div style="background:#fffbeb;border-right:3px solid #d97706;padding:12px 16px;border-radius:0 6px 6px 0;margin-bottom:14px;font-size:13px;line-height:1.85;color:#374151;">${d.operational.summary}</div>` : ''}
+    <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;margin-bottom:12px;">
+      ${d.operational.driverIssues?.length ? `<div>
+        <div style="font-weight:700;color:#d97706;font-size:12px;margin-bottom:6px;">🧑‍✈️ דיווחי נהגים</div>
+        <ul style="margin:0;padding-right:16px;font-size:12px;">${d.operational.driverIssues.map(t => `<li style="padding:3px 0;color:#374151;">${t}</li>`).join('')}</ul>
+      </div>` : ''}
+      ${d.operational.routeIssues?.length ? `<div>
+        <div style="font-weight:700;color:#1d4ed8;font-size:12px;margin-bottom:6px;">🗺 בעיות מסלול / לוח זמנים</div>
+        <ul style="margin:0;padding-right:16px;font-size:12px;">${d.operational.routeIssues.map(t => `<li style="padding:3px 0;color:#374151;">${t}</li>`).join('')}</ul>
+      </div>` : ''}
+    </div>
+    ${d.operational.calibrationFlags?.length ? `<div style="margin-bottom:12px;">
+      <div style="font-weight:700;color:#7c3aed;font-size:12px;margin-bottom:6px;">⚡ פערים שדורשים כיול — בין תפעול ולקוחות</div>
+      ${d.operational.calibrationFlags.map(f => `<div style="background:#f5f3ff;border-right:3px solid #7c3aed;padding:5px 10px;border-radius:0 6px 6px 0;font-size:12px;margin-bottom:4px;color:#374151;">${f}</div>`).join('')}
+    </div>` : ''}
+    ${d.operational.recommendations?.length ? `<div>
+      <div style="font-weight:700;color:#0891b2;font-size:12px;margin-bottom:6px;">המלצות תפעוליות</div>
+      <ul style="margin:0;padding-right:16px;font-size:12px;">${d.operational.recommendations.map(r => `<li style="padding:3px 0;color:#374151;">${r}</li>`).join('')}</ul>
     </div>` : ''}
   </div>` : ''}
 

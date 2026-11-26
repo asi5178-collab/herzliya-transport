@@ -87,15 +87,23 @@ router.post('/', requireRole('admin'), (req, res) => {
 // תיקון ישיר של קווי מחקר — status=active + שם נכון + הוספת 1ד אם חסרה
 router.post('/fix-research', requireRole('admin'), (req, res) => {
   const db = getDb();
-  // וודא שקו 1ד קיים (אחרי שחזור גיבוי ישן שלא כלל אותה)
+  // וודא שכל קווי המחקר קיימים (אחרי שחזור גיבוי ישן)
   const ensureSql = [
     "INSERT OR IGNORE INTO lines (name,code,description,capacity,vehicle_type,waypoints,zone_ids,status,ai_enabled,route_type,school_from,school_to) VALUES ('קו 1 7ד','1D','קו מחקר — ניסוי עם AI — אולפנת צביה',18,'minibus','[]','[]','active',1,'regular','אולפנת צביה',null)",
+    "INSERT OR IGNORE INTO lines (name,code,description,capacity,vehicle_type,waypoints,zone_ids,status,ai_enabled,route_type,school_from) VALUES ('קו 1 7ח','1E','קו מחקר — ניסוי עם AI — הרחבת אזור 7',18,'minibus','[]','[]','active',1,'regular','הרחבה — אזור 7')",
+    "INSERT OR IGNORE INTO lines (name,code,description,capacity,vehicle_type,waypoints,zone_ids,status,ai_enabled,route_type) VALUES ('קו 4','L4','קו ביקורת — ללא AI',50,'bus','[]','[]','active',0,'regular')",
+    "INSERT OR IGNORE INTO lines (name,code,description,capacity,vehicle_type,waypoints,zone_ids,status,ai_enabled,route_type) VALUES ('קו 5','L5','קו ביקורת — ללא AI',50,'bus','[]','[]','active',0,'regular')",
+    "INSERT OR IGNORE INTO lines (name,code,description,capacity,vehicle_type,waypoints,zone_ids,status,ai_enabled,route_type) VALUES ('קו 6','L6','קו ביקורת — ללא AI',50,'bus','[]','[]','active',0,'regular')",
   ];
   const fixSql = [
     { code: '1A', sql: "UPDATE lines SET name='קו 1 7א', ai_enabled=1, status='active' WHERE code='1A'" },
     { code: '1B', sql: "UPDATE lines SET name='קו 1 7ב', ai_enabled=1, status='active' WHERE code='1B'" },
     { code: '1C', sql: "UPDATE lines SET name='קו 1 7ג', ai_enabled=1, status='active' WHERE code='1C'" },
     { code: '1D', sql: "UPDATE lines SET name='קו 1 7ד', ai_enabled=1, status='active' WHERE code='1D'" },
+    { code: '1E', sql: "UPDATE lines SET name='קו 1 7ח', ai_enabled=1, status='active' WHERE code='1E'" },
+    { code: 'L4', sql: "UPDATE lines SET name='קו 4', ai_enabled=0, status='active' WHERE code='L4'" },
+    { code: 'L5', sql: "UPDATE lines SET name='קו 5', ai_enabled=0, status='active' WHERE code='L5'" },
+    { code: 'L6', sql: "UPDATE lines SET name='קו 6', ai_enabled=0, status='active' WHERE code='L6'" },
   ];
   for (const sql of ensureSql) { try { db.exec(sql); } catch {} }
   const results = fixSql.map(({ code, sql }) => {
