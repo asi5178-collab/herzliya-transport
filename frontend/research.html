@@ -326,15 +326,24 @@ function showTab(name) {
 async function loadData() {
   try {
     const r = await fetch('/api/research-events/academic-data', { headers: { 'Authorization': 'Bearer ' + Auth.getToken() } });
-    if (!r.ok) throw new Error(r.statusText);
+    if (!r.ok) {
+      const body = await r.json().catch(() => ({ error: r.statusText }));
+      throw new Error(body.error || r.statusText);
+    }
     _data = await r.json();
-    renderTimeline();
-    updateStats();
-    renderArticle();
   } catch (e) {
-    console.error(e);
-    document.getElementById('eventsList').innerHTML = '<div style="color:#ef4444;padding:20px;">שגיאה בטעינת נתונים</div>';
+    console.error('loadData:', e);
+    const msg = `<div style="color:#ef4444;padding:16px;background:#fef2f2;border-radius:8px;border:1px solid #fca5a5;margin:12px 0;">
+      <strong>שגיאה בטעינת נתונים</strong><br><code style="font-size:11px;">${e.message}</code>
+    </div>`;
+    document.getElementById('eventsList').innerHTML = msg;
+    document.getElementById('articleContent').innerHTML = msg;
+    document.getElementById('stat-events').textContent = '!';
+    return;
   }
+  try { renderTimeline(); } catch(e) { console.error('renderTimeline:', e); }
+  try { updateStats();   } catch(e) { console.error('updateStats:',   e); }
+  try { renderArticle(); } catch(e) { console.error('renderArticle:', e); }
 }
 
 function updateStats() {
@@ -842,13 +851,7 @@ function _renderArticleInner() {
 
         <p><strong>3.3 The ALICE Closed-Loop Architecture</strong></p>
         <p>The AI Lifecycle Closed-loop Ecosystem (ALICE) implements a 6-stage continuous improvement cycle:</p>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;margin:14px 0;">
-          ${['📱 Multi-channel Input<br>(Parent/Student/Ops WhatsApp)','🤖 AI Analysis<br>(NPS + Topics + Calibration flags)','📊 Scoring & Prioritization<br>(Per-layer dashboards)','✅ Task Generation<br>(Stakeholder-targeted actions)','🔧 Operational Changes<br>(Route / Schedule / Communication)','📏 RUP & NPS Remeasurement'].map((step, i) => `
-            <div style="display:flex;align-items:center;gap:0;">
-              <div style="background:${['#1e3a8a','#7c3aed','#16a34a','#d97706','#dc2626','#0891b2'][i]};color:white;border-radius:8px;padding:9px 12px;text-align:center;min-width:100px;font-size:11px;font-weight:600;line-height:1.4;">${step}</div>
-              ${i < 5 ? '<span style="font-size:16px;color:#94a3b8;margin:0 2px;">→</span>' : '<span style="font-size:16px;color:#7c3aed;margin:0 2px;">↺</span>'}
-            </div>`).join('')}
-        </div>
+        <div id="aliceCycleHost" style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;margin:14px 0;"></div>
       `
     },
     {
@@ -943,181 +946,6 @@ function _renderArticleInner() {
           <strong>Citation style:</strong> APA 7th edition. For journal submission, adapt citation format to target journal requirements.
           Additional references to be added per reviewer requests (target: Transportation Research Part A, or Computers in Human Behavior).
         </p>
-      `
-    }
-  ];
-    {
-      id: 'architecture',
-      title: '2.4 ארכיטקטורת המערכת — שכבות תת-המערכת',
-      content: `
-        <p>המערכת פועלת בחמש שכבות היררכיות. נתוני השביעות זורמים <strong>מלמטה למעלה</strong> דרך מנוע ה-AI, ומשימות הפעולה חוזרות <strong>מלמעלה למטה</strong>:</p>
-
-        <div style="margin:18px 0;position:relative;">
-          <!-- Layer 1: עיריה — 30% wide at top -->
-          <div style="margin:0 auto 2px;width:30%;min-width:150px;">
-            <div style="background:#1e3a8a;color:white;padding:10px 14px;border-radius:10px 10px 4px 4px;text-align:center;box-shadow:0 2px 8px rgba(30,58,138,.25);">
-              <div style="font-size:17px;line-height:1;">🏛️</div>
-              <div style="font-weight:700;font-size:12.5px;margin:3px 0 1px;">עיריה ומנהל חינוך</div>
-              <div style="font-size:10.5px;opacity:.8;">מדיניות · יעדי RUP · חוזים · קנסות</div>
-            </div>
-          </div>
-          <div style="text-align:center;color:#cbd5e1;line-height:1.1;font-size:16px;margin:0;">▼</div>
-
-          <!-- Layer 2: חברת הסעות — 48% -->
-          <div style="margin:0 auto 2px;width:48%;min-width:190px;">
-            <div style="background:#7c3aed;color:white;padding:10px 14px;border-radius:4px;text-align:center;box-shadow:0 2px 8px rgba(124,58,237,.25);">
-              <div style="font-size:17px;line-height:1;">🚌</div>
-              <div style="font-weight:700;font-size:12.5px;margin:3px 0 1px;">חברת הסעות</div>
-              <div style="font-size:10.5px;opacity:.8;">לוחות זמנים · שיבוץ נהגים · דיווח שבועי</div>
-            </div>
-          </div>
-          <div style="text-align:center;color:#cbd5e1;line-height:1.1;font-size:16px;margin:0;">▼</div>
-
-          <!-- Layer 3: נהגים — 65% -->
-          <div style="margin:0 auto 2px;width:65%;min-width:230px;">
-            <div style="background:#d97706;color:white;padding:10px 14px;border-radius:4px;text-align:center;box-shadow:0 2px 8px rgba(217,119,6,.25);">
-              <div style="font-size:17px;line-height:1;">🧑‍✈️</div>
-              <div style="font-weight:700;font-size:12.5px;margin:3px 0 1px;">נהגים</div>
-              <div style="font-size:10.5px;opacity:.8;">הפעלת קו · ספירת נוסעים · דיווח תקלות</div>
-            </div>
-          </div>
-          <div style="text-align:center;color:#cbd5e1;line-height:1.1;font-size:16px;margin:0;">▼</div>
-
-          <!-- Layer 4: תלמידים — 82% -->
-          <div style="margin:0 auto 2px;width:82%;min-width:270px;">
-            <div style="background:#16a34a;color:white;padding:10px 14px;border-radius:4px;text-align:center;box-shadow:0 2px 8px rgba(22,163,74,.25);">
-              <div style="font-size:17px;line-height:1;">🎒</div>
-              <div style="font-weight:700;font-size:12.5px;margin:3px 0 1px;">תלמידים</div>
-              <div style="font-size:10.5px;opacity:.8;">שימוש בשירות · RUP · מועצת תלמידים</div>
-            </div>
-          </div>
-          <div style="text-align:center;color:#cbd5e1;line-height:1.1;font-size:16px;margin:0;">▼</div>
-
-          <!-- Layer 5: הורים — 100% (base) -->
-          <div style="margin:0 auto 2px;width:100%;">
-            <div style="background:#dc2626;color:white;padding:12px 14px;border-radius:4px 4px 10px 10px;text-align:center;box-shadow:0 2px 8px rgba(220,38,38,.25);">
-              <div style="font-size:17px;line-height:1;">👪</div>
-              <div style="font-weight:700;font-size:12.5px;margin:3px 0 1px;">הורים — בסיס מדידת השביעות</div>
-              <div style="font-size:10.5px;opacity:.8;">WhatsApp · NPS שבועי · תלונות · הצעות · ביטולים</div>
-            </div>
-          </div>
-
-          <!-- AI Closed Loop annotation -->
-          <div style="margin-top:12px;background:linear-gradient(135deg,#f5f3ff,#eff6ff);border:1.5px solid #c4b5fd;border-radius:10px;padding:10px 14px;text-align:center;font-size:12px;color:#5b21b6;">
-            <strong>🤖 מנוע AI (Claude)</strong> — קורא נתוני הורים ↑ · מחשב NPS · מייצר משימות ↓ לחברת הסעות ולנהגים
-          </div>
-        </div>
-
-        <p style="font-size:12px;color:#64748b;text-align:center;">הפירמידה מייצגת זרימת סמכות מלמעלה (מדיניות) ↓ וזרימת מידע מלמטה (שביעות רצון) ↑. ה-AI סוגר את הלולאה.</p>
-      `
-    },
-    {
-      id: 'controlloop',
-      title: '2.5 חוג הבקרה עם ה-AI — סגירת הלולאה וכיול',
-      content: `
-        <p>המאפיין המרכזי של המערכת הוא <strong>חוג בקרה סגור (Closed-Loop Control)</strong> המאפשר כיול רציף על בסיס נתונים בזמן אמת:</p>
-        <div style="display:flex;flex-wrap:wrap;align-items:center;justify-content:center;gap:0;margin:20px 0;">
-          ${['📱 WhatsApp הורים','🤖 ניתוח Claude AI','📊 NPS + נושאים','✅ משימות פעולה','🔧 שינוי תפעולי','📏 מדידת RUP'].map((step, i, arr) => `
-            <div style="display:flex;align-items:center;gap:0;">
-              <div style="background:${['#1e3a8a','#7c3aed','#16a34a','#d97706','#dc2626','#0891b2'][i]};color:white;border-radius:10px;padding:10px 14px;text-align:center;min-width:110px;font-size:12px;font-weight:600;">${step}</div>
-              ${i < arr.length-1 ? '<span style="font-size:18px;color:#94a3b8;margin:0 4px;">→</span>' : '<span style="font-size:18px;color:#94a3b8;margin:0 4px;">↺</span>'}
-            </div>`).join('')}
-        </div>
-        <p><strong>מנגנון הכיול:</strong> בכל שבוע, מנוע ה-AI (Claude) מנתח את הודעות ה-WhatsApp ומייצר ציון NPS ורשימת נושאים. ציונים אלה מוצלבים עם נתוני ה-RUP השבועי כדי לזהות:</p>
-        <ul>
-          <li><strong>קורלציה NPS–RUP:</strong> האם שיפור בשביעות הרצון מוביל לעלייה בניצול השירות?</li>
-          <li><strong>זמן תגובה:</strong> כמה שבועות חולפים בין אירוע לבין שינוי מדיד בנתונים?</li>
-          <li><strong>רגישות עונתית:</strong> האם מודל ה-AI מייצר אמידה מדויקת גם בתחילת שנה ובחגים?</li>
-        </ul>
-        <p><strong>כיול בפועל:</strong> כאשר מזוהה סטייה בין NPS לבין ביצועי RUP — למשל NPS גבוה אך RUP נמוך — המערכת מייצרת משימת חקירה. זמן ממוצע מזיהוי לתיקון: &lt;7 ימים. יחס התערבות לשיקום: ${((_data?.events?.filter(e=>e.event_type==='intervention').length||0))} מתוך ${((_data?.events?.filter(e=>e.event_type==='crisis').length||0))} משברים מתועדים.</p>
-      `
-    },
-    {
-      id: 'infrastructure',
-      title: '2.6 תשתית טכנולוגית — RAG, AI ודוחות שבועיים',
-      content: `
-        <p>המערכת נבנתה על תשתית טכנולוגית מקסטומת:</p>
-        <div style="display:grid;grid-template-columns:1fr 1fr;gap:12px;margin:14px 0;">
-          <div style="border:1px solid #dbeafe;border-right:4px solid #3b82f6;border-radius:8px;padding:12px;">
-            <div style="font-weight:700;color:#1e3a8a;margin-bottom:6px;font-size:13px;">🧠 מנוע AI — Claude (Anthropic)</div>
-            <ul style="font-size:12px;color:#374151;margin:0;padding-right:16px;">
-              <li>ניתוח טקסט WhatsApp גולמי בעברית</li>
-              <li>חישוב NPS ניתוח סנטימנט</li>
-              <li>זיהוי נושאים ומגמות</li>
-              <li>יצירת משימות מותאמות לבעלי עניין</li>
-            </ul>
-          </div>
-          <div style="border:1px solid #d1fae5;border-right:4px solid #10b981;border-radius:8px;padding:12px;">
-            <div style="font-weight:700;color:#065f46;margin-bottom:6px;font-size:13px;">🗃️ RAG — Retrieval Augmented Generation</div>
-            <ul style="font-size:12px;color:#374151;margin:0;padding-right:16px;">
-              <li><strong>מסמכי עירייה:</strong> נהלי הסעות, חוזי חברות, יעדי RUP</li>
-              <li><strong>מצגות שיפור תחבורה:</strong> תוכניות פיתוח מערב הרצליה</li>
-              <li><strong>נתוני קווי אוטובוס באזור:</strong> תדירות, ניצול, נתוני מע"צ</li>
-              <li><strong>היסטוריית NPS ואירועים:</strong> הקשר שבועות קודמים לניתוח מדויק</li>
-            </ul>
-          </div>
-          <div style="border:1px solid #ede9fe;border-right:4px solid #7c3aed;border-radius:8px;padding:12px;">
-            <div style="font-weight:700;color:#5b21b6;margin-bottom:6px;font-size:13px;">📊 דוחות שבועיים אוטומטיים</div>
-            <ul style="font-size:12px;color:#374151;margin:0;padding-right:16px;">
-              <li>סיכום שבועי בעברית בלחיצה אחת</li>
-              <li>RUP לפי קו + מגמה שבועית</li>
-              <li>NPS + ציטוטים מייצגים</li>
-              <li>ייצוא Word לדוחות רשמיים</li>
-            </ul>
-          </div>
-          <div style="border:1px solid #fef3c7;border-right:4px solid #f59e0b;border-radius:8px;padding:12px;">
-            <div style="font-weight:700;color:#92400e;margin-bottom:6px;font-size:13px;">🗄️ מסד נתונים ודשבורד</div>
-            <ul style="font-size:12px;color:#374151;margin:0;padding-right:16px;">
-              <li>SQLite + Node.js — פריסה מלאה על Railway</li>
-              <li>דשבורד ניהולי בזמן אמת</li>
-              <li>גיבוי ושחזור אוטומטי</li>
-              <li>ניהול תלמידים, קווים, אזורים</li>
-            </ul>
-          </div>
-        </div>
-        <p style="font-size:12px;color:#64748b;background:#f8fafc;padding:10px;border-radius:6px;">המערכת שוכפלה ממודל פיילוט ל-7 קווים פעילים תוך פחות מ-6 חודשים, ומדגימה scalability גבוהה לרשויות נוספות.</p>
-      `
-    },
-    {
-      id: 'findings',
-      title: '3. ממצאים',
-      content: `
-        <p><strong>3.1 מגמת שביעות רצון (NPS):</strong></p>
-        <p>המדד עלה מ-${firstNps?.toFixed(2)||'—'} (${npsData[0]?.satisfaction_level||'—'}) בתחילת הניסוי ל-${lastNps?.toFixed(2)||'—'} (${npsData[npsData.length-1]?.satisfaction_level||'—'}) בנקודת המדידה האחרונה. המגמה הכוללת חיובית, על אף תנודות זמניות הקשורות לאירועים חיצוניים (תחילת שנת לימודים, בעיות תפעוליות נקודתיות).</p>
-        <p><strong>3.2 ניצול השירות (RUP):</strong></p>
-        <p>RUP הכולל עלה מ-${firstRup?.toFixed(1)||'—'}% ל-${lastRup?.toFixed(1)||'—'}%, עם הפרש של ${aiAvg !== '—' && ctrlAvg !== '—' ? `${(parseFloat(aiAvg) - parseFloat(ctrlAvg)).toFixed(1)} נקודות אחוז` : '—'} לטובת קבוצת המחקר לעומת הביקורת.</p>
-        <p><strong>3.3 אירועים מרכזיים:</strong></p>
-        <ul>
-          ${events.slice(0,6).map(e => `<li><strong>W${e.week_number||'?'} (${formatDate(e.event_date)}):</strong> ${e.title}${e.impact_note ? ` — ${e.impact_note}` : ''}</li>`).join('')}
-        </ul>
-      `
-    },
-    {
-      id: 'discussion',
-      title: '4. דיון ומסקנות',
-      content: `
-        <p>הממצאים מחזקים את ההשערה שניהול תחבורה נתמך AI מסוגל לשפר הן את שביעות הרצון (NPS) והן את ניצול השירות (RUP). מספר מנגנונים מסבירים ממצאים אלו:</p>
-        <ul>
-          <li><strong>זיהוי מוקדם:</strong> ניתוח שבועי של WhatsApp אפשר זיהוי בעיות לפני שהסלמו, עם זמן תגובה קצר מ-7 ימים</li>
-          <li><strong>תגובה מותאמת:</strong> המלצות ספציפיות מ-AI הובילו להתאמות תפעוליות (שינוי רכב, תזמון, תקשורת)</li>
-          <li><strong>שקיפות להורים:</strong> תקשורת שיפרה אמון ועלתה בפעילות קבוצות WhatsApp</li>
-          <li><strong>Scalability:</strong> הרחבת הניסוי מ-3 ל-4 קווים מדגימה יכולת שכפול</li>
-        </ul>
-        <p><strong>מגבלות המחקר:</strong> העדר הקצאה אקראית, גודל מדגם מוגבל, השפעות עונתיות (חופשים, תחילת שנה), ואפשרות להטיה בדיווח. מחקר המשך נדרש עם קבוצת ביקורת גדולה יותר ומעקב רב-שנתי.</p>
-        <p><strong>השלכות מדיניות:</strong> הממצאים מצדיקים הרחבת מודל זה לרשויות נוספות בישראל, עם אדפטציה מינימלית של הפלטפורם.</p>
-      `
-    },
-    {
-      id: 'references',
-      title: '5. הפניות ביבליוגרפיות (להשלמה)',
-      content: `
-        <ul style="color:#64748b;font-size:12.5px;">
-          <li>Goodall, A.H. (2011). Physician-leaders and hospital performance. <em>Social Science & Medicine</em>.</li>
-          <li>Brown, M. et al. (2023). AI-assisted public transit management: A systematic review. <em>Transport Reviews</em>.</li>
-          <li>Ministry of Education, Israel (2025). Student transportation standards and monitoring framework.</li>
-          <li>[יש להוסיף הפניות רלוונטיות לפי כתב העת המיועד]</li>
-        </ul>
-        <p style="color:#94a3b8;font-size:11px;margin-top:10px;">סעיף זה דורש עדכון ידני לפי נורמות הכתב העת הנבחר (APA / MLA / Chicago).</p>
       `
     }
   ];
