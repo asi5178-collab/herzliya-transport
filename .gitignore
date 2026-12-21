@@ -1,6 +1,10 @@
 node_modules/
 database/*.db
+database/*.db-shm
+database/*.db-wal
 database/backups/
+herzliya-backup-*.json
+import_backup_now.js
 data/raw/
 data/processed/
 .env
