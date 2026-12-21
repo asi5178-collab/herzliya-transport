@@ -52,7 +52,28 @@ router.post('/import', requireRole('admin'), (req, res) => {
         const rows = tables[tableName];
         if (!Array.isArray(rows) || rows.length === 0) { results[tableName] = 0; continue; }
 
-        const cols = Object.keys(rows[0]);
+        // בדוק אם הטבלה קיימת
+        const tableExists = db.prepare(`SELECT name FROM sqlite_master WHERE type='table' AND name=?`).get(tableName);
+        if (!tableExists) { results[tableName] = 0; continue; }
+
+        // קבל עמודות קיימות בטבלה
+        const existingCols = new Set(db.prepare(`PRAGMA table_info(${tableName})`).all().map(c => c.name));
+        const backupCols = Object.keys(rows[0]);
+
+        // נסה להוסיף עמודות חסרות
+        for (const col of backupCols) {
+          if (!existingCols.has(col)) {
+            const sample = rows.find(r => r[col] !== null && r[col] !== undefined);
+            const val = sample ? sample[col] : null;
+            const colType = typeof val === 'number' ? 'REAL' : 'TEXT';
+            try { db.exec(`ALTER TABLE ${tableName} ADD COLUMN ${col} ${colType}`); existingCols.add(col); } catch {}
+          }
+        }
+
+        // סנן רק עמודות שקיימות
+        const cols = backupCols.filter(c => existingCols.has(c));
+        if (cols.length === 0) { results[tableName] = 0; continue; }
+
         const placeholders = cols.map(() => '?').join(',');
         const sql = `INSERT OR REPLACE INTO ${tableName} (${cols.join(',')}) VALUES (${placeholders})`;
 
