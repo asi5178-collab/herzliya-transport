@@ -522,7 +522,7 @@ function renderFindings() {
   document.getElementById('f-nps-start').textContent = first?.nps_score?.toFixed(2) || '—';
   document.getElementById('f-nps-end').textContent = last?.nps_score?.toFixed(2) || '—';
 
-  const aiCodes = ['1A','1B','1C','1D','1E'], ctrlCodes = ['L4','L5','L6'];
+  const aiCodes = ['1A','1B','1C','1D','1E'], ctrlCodes = ['L5','L8'];
   const aiRows = comparison.filter(r => aiCodes.includes(r.code));
   const ctrlRows = comparison.filter(r => ctrlCodes.includes(r.code));
   const avg = arr => arr.length ? (arr.reduce((s, r) => s + (parseFloat(r.rup_percent) || 0), 0) / arr.length).toFixed(1) + '%' : '—';
@@ -636,7 +636,7 @@ function generateFindingsText() {
   const firstNps = npsData[0]?.nps_score, lastNps = npsData[npsData.length-1]?.nps_score;
   const npsChange = firstNps && lastNps ? ((lastNps - firstNps) / firstNps * 100).toFixed(1) : null;
 
-  const aiCodes = ['1A','1B','1C','1D','1E'], ctrlCodes = ['L4','L5','L6'];
+  const aiCodes = ['1A','1B','1C','1D','1E'], ctrlCodes = ['L5','L8'];
   const aiRows = comparison.filter(r => aiCodes.includes(r.code));
   const ctrlRows = comparison.filter(r => ctrlCodes.includes(r.code));
   const aiAvg = aiRows.length ? (aiRows.reduce((s,r) => s+(parseFloat(r.rup_percent)||0),0)/aiRows.length).toFixed(1) : '—';
@@ -699,14 +699,14 @@ function renderArticle() {
 function _renderArticleInner() {
   const { events, npsData, rupTotal, lines, comparison } = _data;
   const aiLines = lines.filter(l => l.ai_enabled);
-  const ctrlLines = lines.filter(l => !l.ai_enabled && ['L4','L5','L6'].includes(l.code));
+  const ctrlLines = lines.filter(l => !l.ai_enabled && ['L5','L8'].includes(l.code));
   const firstNps = npsData[0]?.nps_score, lastNps = npsData[npsData.length-1]?.nps_score;
   const firstRup = rupTotal[0]?.total_rup, lastRup = rupTotal[rupTotal.length-1]?.total_rup;
   const today = new Date().toLocaleDateString('he-IL', { year:'numeric', month:'long', day:'numeric' });
   const totalWeeks = [...new Set(rupTotal.map(r => r.week_number).filter(Boolean))].length;
 
   const aiCodes = ['1A','1B','1C','1D','1E'];
-  const ctrlCodes = ['L4','L5','L6'];
+  const ctrlCodes = ['L5','L8'];
   const aiRows = comparison.filter(r => aiCodes.includes(r.code));
   const ctrlRows = comparison.filter(r => ctrlCodes.includes(r.code));
   const aiAvg = aiRows.length ? (aiRows.reduce((s,r) => s+(parseFloat(r.rup_percent)||0),0)/aiRows.length).toFixed(1) : '—';
@@ -859,11 +859,11 @@ function _renderArticleInner() {
       title: '4. Research Methodology',
       content: `
         <p><strong>4.1 Research Design</strong></p>
-        <p>A non-equivalent control group quasi-experimental design (Shadish, Cook & Campbell, 2002) was employed. Random assignment was not feasible due to practical constraints (existing route geography, existing parent group membership). To mitigate selection bias, control lines (L4, L5, L6) were matched to research lines on comparable demographic zones, school levels, and historical utilization rates.</p>
+        <p>A non-equivalent control group quasi-experimental design (Shadish, Cook & Campbell, 2002) was employed. Random assignment was not feasible due to practical constraints (existing route geography, existing parent group membership). To mitigate selection bias, control lines (Line 5 and Line 8) were matched to research lines on comparable demographic zones, school levels, and historical utilization rates.</p>
         <p><strong>4.2 Research Lines (AI Group, n=5)</strong></p>
         <p>${aiLines.map(l => `<strong>${l.name}</strong> (${l.code})`).join(' · ')} — Each line's parent WhatsApp group, student group, and operational group are analyzed weekly using Claude AI (claude-sonnet-4-6). Analysis produces: NPS score (1–5), positive/negative themes, calibration flags (operational-user mismatches), and stakeholder-targeted tasks.</p>
-        <p><strong>4.3 Control Lines (No AI, n=3)</strong></p>
-        <p>${ctrlLines.length ? ctrlLines.map(l => `<strong>${l.name || l.code}</strong>`).join(' · ') : '<strong>קו 4 (L4)</strong> · <strong>קו 5 (L5)</strong> · <strong>קו 6 (L6)</strong>'} — Operated under standard municipal management procedures. Weekly RUP data collected identically; no AI-driven WhatsApp analysis or task generation.</p>
+        <p><strong>4.3 Control Lines (No AI, n=2)</strong></p>
+        <p>${ctrlLines.length ? ctrlLines.map(l => `<strong>${l.name || l.code}</strong>`).join(' · ') : '<strong>Line 5 (L5)</strong> · <strong>Line 8 (L8)</strong>'} — Operated under standard municipal management procedures. Weekly RUP data collected identically; no AI-driven WhatsApp analysis or task generation.</p>
         <p><strong>4.4 Measurement Instruments</strong></p>
         <ul>
           <li><strong>RUP (Rate of Utilization Percentage)</strong> — Weekly measure: (actual riders / registered students) × 100. Collected from driver reports, validated by QR check-in data.</li>

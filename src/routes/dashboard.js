@@ -122,7 +122,7 @@ router.get('/open-tasks', (req, res) => {
 router.get('/weekly-summary', (req, res) => {
   try {
     const db = getDb();
-    // מסנן רק 5 קווי AI (1A-1E) — קווי ביקורת (L4,L5,L6) לא נכללים בסיכום הנוסעים/פוטנציאל
+    // מסנן רק 5 קווי AI (1A-1E) — קווי ביקורת (L5,L8) לא נכללים בסיכום הנוסעים/פוטנציאל
     res.json(db.prepare(`
       SELECT wr.week_number, wr.week_date,
              SUM(wr.actual_riders)       as total_riders,
@@ -145,8 +145,8 @@ router.get('/weekly-summary', (req, res) => {
 router.get('/research-comparison', (req, res) => {
   try {
     const db = getDb();
-    // קווי מחקר: 1A-1E (ai_enabled=1) ו-L4, L5, L6 (ai_enabled=0)
-    const researchCodes = ['1A','1B','1C','1D','1E','L4','L5','L6'];
+    // קווי מחקר: 1A-1E (ai_enabled=1) ו-L5, L8 (ai_enabled=0) — קבוצת ביקורת
+    const researchCodes = ['1A','1B','1C','1D','1E','L5','L8'];
     const placeholders = researchCodes.map(() => '?').join(',');
 
     const rows = db.prepare(`
