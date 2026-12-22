@@ -235,7 +235,7 @@ function toggleDefaults() {
 }
 
 function renderDefaultsTable() {
-  const researchCodes = ['1A','1B','1C','1D','1E','L4','L5','L6'];
+  const researchCodes = ['1A','1B','1C','1D','1E','L5','L8'];
   const lines = allLines.filter(l => researchCodes.includes(l.code));
   document.getElementById('defaultsTable').innerHTML = lines.map(l => {
     const info = lastRegistered[l.id] || {};
@@ -249,7 +249,7 @@ function renderDefaultsTable() {
 }
 
 async function saveDefaults() {
-  const researchCodes = ['1A','1B','1C','1D','1E','L4','L5','L6'];
+  const researchCodes = ['1A','1B','1C','1D','1E','L5','L8'];
   const lines = allLines.filter(l => researchCodes.includes(l.code));
   const defaults = {};
   lines.forEach(l => {
