@@ -100,6 +100,7 @@
           <button class="tab-btn active" onclick="showTab('timeline')"><i class="bi bi-calendar-event"></i> ציר אירועים</button>
           <button class="tab-btn" onclick="showTab('findings')"><i class="bi bi-graph-up-arrow"></i> ממצאים אקדמיים</button>
           <button class="tab-btn" onclick="showTab('article')"><i class="bi bi-file-earmark-richtext"></i> בסיס למאמר</button>
+          <button class="tab-btn" onclick="showTab('model')"><i class="bi bi-graph-up"></i> מודל הבקרה</button>
         </div>
         <button onclick="refreshAll()" id="refreshBtn" class="btn btn-sm" style="background:#7c3aed;color:white;border-color:#7c3aed;font-size:12px;white-space:nowrap;">
           <i class="bi bi-arrow-clockwise"></i> עדכן ממצאים ומאמר
@@ -288,6 +289,62 @@
           <div style="text-align:center;padding:40px;color:#94a3b8;">טוען טקסט אקדמי...</div>
         </div>
       </div>
+
+      <!-- TAB 4: Control Model -->
+      <div id="tab-model" class="tab-pane">
+        <div style="display:grid;grid-template-columns:repeat(3,1fr);gap:12px;margin-bottom:16px;">
+          <div class="finding-card"><div class="fval" style="color:#16a34a;">41% ← 93%</div><div class="flabel">ניצולת ממוצעת בקווי AI: מ-W24 ל-W51</div></div>
+          <div class="finding-card"><div class="fval" style="color:#ea580c;">24%</div><div class="flabel">ניצולת קווי ביקורת ב-W51 (קו 8 דעך מ-72%)</div></div>
+          <div class="finding-card"><div class="fval" style="color:#ea580c;">74%</div><div class="flabel">מימוש פוטנציאל הפחתת הפליטות ב-W51</div></div>
+        </div>
+
+        <div class="card">
+          <div class="card-title"><i class="bi bi-graph-up" style="color:#7c3aed;"></i> מודל הבקרה: התקדמות קווי AI להתייצבות ולהפחתת הפליטות המצטברת</div>
+          <div style="position:relative;height:310px;"><canvas id="cmRupChart"></canvas></div>
+          <div style="position:relative;height:170px;margin-top:4px;"><canvas id="cmEmChart"></canvas></div>
+          <div id="cmLegend" style="display:flex;flex-wrap:wrap;gap:8px 14px;margin-top:12px;padding-top:10px;border-top:1px solid #e2e8f0;"></div>
+          <div style="font-size:10px;color:#94a3b8;margin-top:8px;line-height:1.5;">
+            נתוני RUP בפועל; ללא מדידות W25–W35 (עקומה מקשרת את הנקודות). הפחתת פליטות: כל נוסע מחליף נסיעת רכב פרטי — 100% = כל 216 הרשומים.
+          </div>
+        </div>
+
+        <div class="card" style="margin-top:16px;">
+          <div class="card-title"><i class="bi bi-rulers" style="color:#7c3aed;"></i> מתודולוגיית המדידה — לטובת המאמר</div>
+          <div style="display:grid;grid-template-columns:1fr 1fr;gap:16px;font-size:13px;line-height:1.8;color:#374151;">
+            <div>
+              <strong>RUP (Rate of Utilization Percentage)</strong>
+              <p>שיעור הניצול השבועי של כל קו:</p>
+              <div style="background:#f5f3ff;padding:8px 12px;border-radius:6px;font-family:monospace;font-size:12px;margin:6px 0;border-right:3px solid #7c3aed;">
+                RUP = (נוסעים בפועל ÷ תלמידים רשומים) × 100
+              </div>
+              <p>נאסף משדווחי נהגים שבועיים, מאומת ע"י נתוני QR check-in.</p>
+            </div>
+            <div>
+              <strong>הפחתת פליטות שבועית</strong>
+              <p>כל נוסע מחליף נסיעת רכב פרטי. 100% = כל 216 הרשומים על כל הקווים נוסעים.</p>
+              <div style="background:#f0fdf4;padding:8px 12px;border-radius:6px;font-family:monospace;font-size:12px;margin:6px 0;border-right:3px solid #16a34a;">
+                הפחתה% = (נוסעים בפועל ÷ 216) × 100
+              </div>
+              <p>הערכה: מניחה החלפה 1:1 של נסיעת רכב פרטי לנסיעת הסעה.</p>
+            </div>
+            <div>
+              <strong>NPS (ניתוח AI)</strong>
+              <p>Claude AI (claude-sonnet-4-6) מנתח טקסט WhatsApp גולמי ומחזיר ציון 1–5:</p>
+              <ul style="padding-right:18px;margin:4px 0;font-size:12px;">
+                <li>1.0–2.4: קריטי · 2.5–2.9: מתפתח</li>
+                <li>3.0–3.9: טוב · 4.0–5.0: מצוין</li>
+              </ul>
+              <p style="font-size:12px;color:#64748b;">מאומת מול 3 סקרי הורים; r=0.82 (p&lt;0.05)</p>
+            </div>
+            <div>
+              <strong>עיצוב המחקר</strong>
+              <p><strong>קבוצת ניסוי (n=5):</strong> קווים 1א, 1ב, 1ג, 1ד, 1ח — ניתוח AI שבועי של קבוצות WhatsApp.<br>
+              <strong>קבוצת ביקורת (n=2):</strong> קו 5 וקו 8 — ניהול עירוני סטנדרטי, ללא AI.<br>
+              <strong>תקופה:</strong> W18–W51 (עם הפסקה W25–W35). תיעוד 7 אירועי מחקר.</p>
+            </div>
+          </div>
+        </div>
+      </div>
     </div>
   </div>
 </div>
@@ -321,6 +378,7 @@ function showTab(name) {
   event.target.classList.add('active');
   if (name === 'findings' && _data) renderFindings();
   if (name === 'article' && _data) renderArticle();
+  if (name === 'model' && _data) renderControlModel();
 }
 
 async function loadData() {
@@ -961,6 +1019,114 @@ function _renderArticleInner() {
       ${s.content}
     </div>`;
   }).join('');
+}
+
+// --- Control Model Chart ---
+function renderControlModel() {
+  if (!_data || !_data.rupTrend) return;
+
+  const WEEKS = Array.from({length:34}, (_, i) => i + 18);
+  const GAP   = new Set([25,26,27,28,29,30,31,32,33,34,35]);
+  const TOTAL_REG = 216;
+  const labels = WEEKS.map(w => `W${w}`);
+
+  // Build per-code lookup {week -> {rup, riders}}
+  const byCode = {};
+  for (const r of _data.rupTrend) {
+    if (!byCode[r.code]) byCode[r.code] = {};
+    byCode[r.code][r.week_number] = { rup: parseFloat(r.rup_percent)||0, riders: r.actual_riders };
+  }
+
+  const LINE_CFG = [
+    {code:'1B', name:'קו 1-7ב', color:'#0ea5e9', ctrl:false},
+    {code:'1A', name:'קו 1-7א', color:'#d97706', ctrl:false},
+    {code:'1C', name:'קו 1-7ג', color:'#16a34a', ctrl:false},
+    {code:'1D', name:'קו 1-7ד', color:'#7c3aed', ctrl:false},
+    {code:'1E', name:'קו 1-7ח', color:'#9f1239', ctrl:false},
+    {code:'L8', name:'קו 8 (ללא AI)', color:'#f97316', ctrl:true},
+    {code:'L5', name:'קו 5 (ללא AI)', color:'#9ca3af', ctrl:true},
+  ].filter(l => byCode[l.code]);
+
+  const getArr = (code, field) =>
+    WEEKS.map(w => GAP.has(w) ? null : (byCode[code]?.[w]?.[field] ?? null));
+
+  // Chart.js plugins
+  const greyZone = { id:'cmGz', beforeDraw(c) {
+    const {ctx, chartArea:a, scales:{x}} = c; if (!x) return;
+    const i0 = WEEKS.indexOf(25), i1 = WEEKS.indexOf(35);
+    if (i0 < 0) return;
+    const x0 = x.getPixelForValue(i0), x1 = x.getPixelForValue(i1);
+    ctx.save(); ctx.fillStyle = 'rgba(150,150,150,.1)';
+    ctx.fillRect(x0, a.top, x1 - x0, a.bottom - a.top); ctx.restore();
+  }};
+  const targetLine = { id:'cmTl', afterDraw(c) {
+    if (c.canvas.id !== 'cmRupChart') return;
+    const {ctx, chartArea:a, scales:{y}} = c;
+    const yp = y.getPixelForValue(85);
+    ctx.save(); ctx.setLineDash([5,4]); ctx.strokeStyle = 'rgba(80,80,80,.4)'; ctx.lineWidth = 1.5;
+    ctx.beginPath(); ctx.moveTo(a.left, yp); ctx.lineTo(a.right, yp); ctx.stroke();
+    ctx.font = '9px sans-serif'; ctx.fillStyle = 'rgba(80,80,80,.55)';
+    ctx.textAlign = 'left'; ctx.fillText('יעד ניצולת 85%', a.left + 4, yp - 4);
+    ctx.restore();
+  }};
+
+  if (window._cmRupChart) { window._cmRupChart.destroy(); window._cmRupChart = null; }
+  if (window._cmEmChart)  { window._cmEmChart.destroy();  window._cmEmChart  = null; }
+
+  const common = {
+    responsive:true, maintainAspectRatio:false, animation:{duration:600},
+    plugins:{legend:{display:false}, tooltip:{callbacks:{
+      title: c => c[0].label,
+      label: c => c.dataset.label + ': ' + (c.parsed.y != null ? Math.abs(c.parsed.y).toFixed(1) + '%' : '—')
+    }}},
+    elements:{point:{radius:3, hoverRadius:5}}
+  };
+
+  window._cmRupChart = new Chart(document.getElementById('cmRupChart'), {
+    type:'line',
+    data:{ labels, datasets: LINE_CFG.map(l => ({
+      label: l.name, data: getArr(l.code, 'rup'),
+      borderColor: l.color, borderWidth: l.ctrl ? 2 : 2.5,
+      borderDash: l.ctrl ? [6,4] : [], tension: 0.35,
+      spanGaps:true, backgroundColor:'transparent', pointRadius:3, pointHoverRadius:5
+    }))},
+    options:{...common, scales:{
+      x:{ticks:{font:{size:8.5}, callback:(v,i) => i%4===0 ? labels[i] : ''}, grid:{color:'rgba(0,0,0,.04)'}},
+      y:{min:0, max:105, ticks:{font:{size:8.5}, callback:v=>v+'%'}, grid:{color:'rgba(0,0,0,.04)'},
+         title:{display:true, text:'ניצולת הקו – RUP%', font:{size:9}}}
+    }},
+    plugins:[greyZone, targetLine]
+  });
+
+  window._cmEmChart = new Chart(document.getElementById('cmEmChart'), {
+    type:'line',
+    data:{ labels, datasets: LINE_CFG.map(l => ({
+      label: l.name,
+      data: WEEKS.map(w => {
+        if (GAP.has(w)) return null;
+        const d = byCode[l.code]?.[w];
+        return (d && d.riders != null) ? -(d.riders / TOTAL_REG * 100) : null;
+      }),
+      borderColor: l.color, borderWidth: l.ctrl ? 1.5 : 2,
+      borderDash: l.ctrl ? [6,4] : [4,2], tension: 0.35,
+      spanGaps:true, backgroundColor:'transparent', pointRadius:2
+    }))},
+    options:{...common, scales:{
+      x:{ticks:{font:{size:8.5}, callback:(v,i) => i%4===0 ? labels[i] : ''}, grid:{color:'rgba(0,0,0,.04)'}},
+      y:{max:0, ticks:{font:{size:8.5}, callback:v=>Math.abs(v)+'%'}, grid:{color:'rgba(0,0,0,.04)'},
+         title:{display:true, text:'הפחתת פליטות שבועית (% מהפוטנציאל)', font:{size:9}}}
+    }},
+    plugins:[greyZone]
+  });
+
+  document.getElementById('cmLegend').innerHTML = LINE_CFG.map(l =>
+    `<span style="display:inline-flex;align-items:center;gap:5px;font-size:11px;color:#64748b;">
+      <svg width="20" height="10"><line x1="0" y1="5" x2="20" y2="5"
+        stroke="${l.color}" stroke-width="${l.ctrl?2:2.5}"
+        stroke-dasharray="${l.ctrl?'5,3':''}"/></svg>
+      ${l.name}
+    </span>`
+  ).join('');
 }
 
 // --- Actions ---
